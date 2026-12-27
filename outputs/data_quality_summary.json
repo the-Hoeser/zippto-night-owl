@@ -1,0 +1,30 @@
+{
+  "raw_rows": 340249,
+  "raw_utc_rows": 102224,
+  "raw_city_variants": 13,
+  "non_canonical_city_rows": 102359,
+  "exact_raw_duplicates": 1133,
+  "cross_system_or_spelling_duplicates": 2569,
+  "duplicate_rows_removed": 3702,
+  "dup_by_status": {
+    "DELIVERED": 3477,
+    "CANCELLED": 102,
+    "REFUNDED": 123
+  },
+  "dup_test_rows": 17,
+  "raw_test_rows": 917,
+  "test_rows_removed_after_dedup": 900,
+  "refund_rows_linked": 10005,
+  "total_refund_gmv": 3374553.45,
+  "cancelled_rows_excluded": 8661,
+  "clean_delivered_orders": 316981,
+  "clean_delivered_pre_launch": 143255,
+  "clean_delivered_post_launch": 173726,
+  "clean_delivered_post_night": 29343,
+  "clean_delivered_post_day": 144383,
+  "utc_night_before_conversion_deliv": 6841,
+  "utc_night_after_conversion_deliv": 8938,
+  "date_min_ist": "2026-08-03 06:00:31",
+  "date_max_ist": "2026-11-22 23:59:33",
+  "clean_file_size_mb": 7.42
+}

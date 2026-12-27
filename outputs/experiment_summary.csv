@@ -1,0 +1,12 @@
+metric,free_delivery,control,diff,pct_lift,ci_low,ci_high,t_stat,p_value,significant_5pct,test
+Night conversion (%),21.5281,21.175,0.3531,1.67,-0.4307,1.1369,0.883,0.3772794577213896,False,Two-proportion z-test
+Night orders / assigned user,0.7467,0.6501,0.0966,14.85,0.067,0.1262,6.391,1.660975049308354e-10,True,Welch two-sample t-test
+Night 2+ orders (% of assigned),18.9686,17.6299,1.3387,7.59,0.5993,2.0782,3.548,0.00038887852789382116,True,Two-proportion z-test
+Night AOV (INR / order),475.5359,474.5427,0.9932,0.21,-4.1892,6.1756,0.376,0.7071809123332085,False,Welch two-sample t-test
+Night CM before store cost (INR / order),37.2584,61.9853,-24.7269,-39.89,-25.8627,-23.5911,-42.671,0.0,True,Welch two-sample t-test
+Night CM incl. store cost (INR / order),-32.9137,-8.3149,-24.5987,,-25.8884,-23.3091,-37.386,9.30716699370366e-299,True,Welch two-sample t-test
+Night CM before store / assigned user (INR),27.8211,40.2984,-12.4774,-30.96,-14.1554,-10.7993,-14.574,5.502783936252578e-48,True,Welch two-sample t-test
+Night CM incl. store / assigned user (INR),-24.5768,-5.4058,-19.1711,,-20.5,-17.8421,-28.275,4.880992627489089e-174,True,Welch two-sample t-test
+Day orders / assigned user (post-launch),3.4539,3.4213,0.0326,0.95,-0.026,0.0912,1.091,0.2751700305933624,False,Welch two-sample t-test
+Total orders / assigned user (post-launch),4.2006,4.0714,0.1292,3.17,0.0635,0.1949,3.856,0.00011548372926734927,True,Welch two-sample t-test
+"Total CM / assigned user (post-launch, INR)",311.9727,326.1314,-14.1587,-4.34,-20.3886,-7.9288,-4.455,8.427710265010974e-06,True,Welch two-sample t-test

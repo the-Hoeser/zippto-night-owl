@@ -1,0 +1,13 @@
+week_num,week_label,type,night_orders,ci_low,ci_high
+9,W9,actual,3946,,
+10,W10,actual,3766,,
+11,W11,actual,3791,,
+12,W12,actual,3560,,
+13,W13,actual,3538,,
+14,W14,actual,3637,,
+15,W15,actual,3567,,
+16,W16,actual,3538,,
+17,W17,forecast,3436.0,3162.0,3710.0
+18,W18,forecast,3384.0,3091.0,3678.0
+19,W19,forecast,3332.0,3017.0,3648.0
+20,W20,forecast,3281.0,2942.0,3620.0

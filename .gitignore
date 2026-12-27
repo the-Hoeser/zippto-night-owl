@@ -1,0 +1,11 @@
+data/raw/
+data/clean/
+zippto.zip
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+outputs/_report_raw.pdf
+outputs/pdf_preview/
+scripts/
+
