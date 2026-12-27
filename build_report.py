@@ -49,8 +49,15 @@ def build_verdict(res: dict) -> dict:
     prof_at_25 = [r for r in city_night if r["cm_if_all_paid_25_per_order"] > 0]
     loss_at_25 = [r for r in city_night if r["cm_if_all_paid_25_per_order"] <= 0]
     t_by = {t["metric"]: t for t in res["experiment"]["tests"]}
+    n_f = res["experiment"]["balance"]["n_free_delivery"]
+    n_c = res["experiment"]["balance"]["n_control"]
+    srm_exp = (n_f + n_c) / 2.0
+    srm_chi2 = ((n_f - srm_exp) ** 2 + (n_c - srm_exp) ** 2) / srm_exp
+    import math as _m
+    srm_chi2_p = _m.erfc(_m.sqrt(srm_chi2 / 2.0))
     return {
         "n": n, "d": d, "sn": sn,
+        "srm_chi2": round(srm_chi2, 4), "srm_chi2_p": srm_chi2_p,
         "worst": worst, "best": best,
         "prof_at_25": prof_at_25, "loss_at_25": loss_at_25,
         "loss_share_pct": round(sum(r["cm_total"] for r in loss_at_25) / n["cm_total"] * 100, 1) if n["cm_total"] < 0 else 0.0,
@@ -181,7 +188,8 @@ def write_markdown(res: dict, dq: list[dict], v: dict) -> str:
         "",
         "## M4: Free-Delivery Experiment Readout (ITT, n = 42,000)",
         "",
-        f"- **Balance:** {bal['n_free_delivery']:,} free_delivery ({bal['share_free_delivery_pct']:.2f}%) vs {bal['n_control']:,} control | SRM binomial **p = {fmt_p(bal['srm_p_value'])}** | City χ² **p = {fmt_p(bal['city_p_value'])}** | Pre-launch orders/user **p = {fmt_p(bal['pre_orders']['p_value'])}** | Pre-launch GMV/user **p = {fmt_p(bal['pre_gmv']['p_value'])}**.",
+        f"- **Balance:** {bal['n_free_delivery']:,} free_delivery ({bal['share_free_delivery_pct']:.2f}%) vs {bal['n_control']:,} control | SRM χ² = **{v['srm_chi2']:.4f}** (**p = {fmt_p(v['srm_chi2_p'])}**; binomial p = {fmt_p(bal['srm_p_value'])}) | City χ² **p = {fmt_p(bal['city_p_value'])}** | Pre-launch orders/user **p = {fmt_p(bal['pre_orders']['p_value'])}** | Pre-launch GMV/user **p = {fmt_p(bal['pre_gmv']['p_value'])}**.",
+        "- **Selection-bias flag:** `Night AOV`, `Night CM before store cost / order`, and `Night CM incl. store cost / order` are **conditional on users who ordered** (subject to selection bias). Always judge causal profitability on **per-assigned-user** metrics (denominator = all 42,000 users).",
         "",
         "| Metric | Free Delivery | Control | Diff | % Lift | 95% CI | p-value | Sig (5%) |",
         "|---|---:|---:|---:|---:|---|---:|---|",
@@ -210,11 +218,11 @@ def write_markdown(res: dict, dq: list[dict], v: dict) -> str:
         "",
         "## M7: AI Judgment & Verification (Rudra to Complete Honestly)",
         "",
-        "> **Action needed before submitting:** Replace the 3 bracketed placeholders below with your own honest notes.",
+        "> **Action needed before submitting:** Replace the 3 `[RUDRA TO FILL]` placeholders below with your own honest notes. Real mistakes caught during this build are logged in `ai_log.md`.",
         "",
-        "- **Where AI helped:** `[FILL IN BY RUDRA: e.g., fast data profiling across 340k rows, writing stdlib clean.py & analyze.py pipelines, generating matplotlib/Plotly charts, drafting dashboard & report structure.]`",
-        "- **How I checked AI's outputs:** `[FILL IN BY RUDRA: e.g., verified raw vs normalized duplicates (1,133 vs 3,702), inspected sample cross-system order O0043043 (11:29:37Z + 05:30 = 16:59:37 IST), checked cost_sheet.json formula and 896 store-nights, ran independent cross-check.]`",
-        "- **One place AI was wrong (or an edge case I caught):** `[FILL IN BY RUDRA: describe one real error, false assumption, or edge case you caught and fixed.]`",
+        "- **Where AI helped:** `[RUDRA TO FILL]`",
+        "- **How I checked AI's outputs:** `[RUDRA TO FILL]`",
+        "- **One place AI was wrong (or an edge case I caught):** `[RUDRA TO FILL — see ai_log.md for 6 real issues caught]`",
         "",
     ]
     text = "\n".join(md)
@@ -353,7 +361,7 @@ def write_pdf(res: dict, dq: list[dict], v: dict) -> None:
     <div class="note"><b>Critical traps caught:</b> Raw <code>drop_duplicates()</code> catches only <b>{dq_s['exact_raw_duplicates']:,}</b> rows, missing <b>{dq_s['cross_system_or_spelling_duplicates']:,}</b> cross-system / spelling twins. Leaving <code>legacy_pos</code> in UTC misclassifies delivered night orders: <b>{dq_s['utc_night_before_conversion_deliv']:,}</b> (wrong UTC) vs <b>{dq_s['utc_night_after_conversion_deliv']:,}</b> (true IST). Refunds always log +360 min after the parent order, so refund GMV is attributed to the parent order's IST hour/week.</div>
 
     <h2>M2: Unit Economics (Since Launch, Weeks 9&ndash;16)</h2>
-    <p style="font-size:7.6pt;">Formula (<code>cost_sheet.json</code>): Net Rev = 0.22 &times; (GMV &minus; Discount) + Delivery Fee; CM = Net Rev &minus; Rider &minus; Rs. 7 Packaging &minus; Rs. 2,300/store-night ({sn['total_store_nights']:,} store-nights; {sn['empty_store_nights']} empty).</p>
+    <p style="font-size:7.4pt;">Formula (<code>cost_sheet.json</code>): Net Rev = 0.22 &times; (GMV &minus; Discount) + Delivery Fee; CM = Net Rev &minus; Rider &minus; Rs. 7 Packaging &minus; Rs. 2,300/store-night ({sn['total_store_nights']:,} store-nights; {sn['empty_store_nights']} empty). <b>CM policy:</b> Delivery fees are included in net revenue per <code>cost_sheet.json</code>. Primary CM uses literal <code>cost_sheet.json</code> (<b>Rs. {n['cm_per_order']:.2f}/order</b>); refund-adjusted CM subtracting 22% margin on refunded GMV is <b>Rs. {n['cm_refund_adj_per_order']:.2f}/order</b> (both negative; literal formula picked to match the spec, sensitivity disclosed).</p>
     <h3>By Hour Band (IST)</h3>
     <table class="data" style="font-size:6.4pt;">
       <thead><tr><th>Hour Band</th><th class="num">Orders</th><th class="num">AOV</th><th class="num">Net Rev</th><th class="num">Rider</th><th class="num">Pkg</th><th class="num">Store/Ord</th><th class="num">CM/Ord</th><th class="num">CM (eq-hr)</th></tr></thead>
@@ -377,12 +385,13 @@ def write_pdf(res: dict, dq: list[dict], v: dict) -> None:
       <thead><tr><th class="num">#</th><th>Question</th><th>Answer</th><th>SQL Query</th></tr></thead>
       <tbody>{q_html}</tbody>
     </table>
-    <div class="note" style="margin-top:10pt;"><b>Single source of truth:</b> Every metric above is generated by <code>clean.py</code> + <code>analyze.py</code> and stored in <code>outputs/analysis_results.json</code>. Both this PDF (<code>build_report.py</code>) and the interactive Streamlit dashboard (<code>app.py</code>) read directly from those same files.</div>
+    <div class="note" style="margin-top:10pt;"><b>Independent SQL verification (<code>verify_sql.py</code>):</b> All <b>12/12 answers MATCH</b> between <code>metrics.py</code> (Python) and standalone SQLite SQL queries (<code>outputs/verification_match_table.csv</code>). Both this PDF and the Streamlit dashboard read from the exact same <code>outputs/</code> files.</div>
         """,
         # PAGE 4: M4
         f"""
     <h2 style="margin-top:0;">M4: Free-Delivery Experiment Readout (ITT, n = 42,000)</h2>
-    <p><b>Randomization Balance:</b> {bal['n_free_delivery']:,} free_delivery ({bal['share_free_delivery_pct']:.2f}%) vs {bal['n_control']:,} control &middot; SRM binomial <b>p = {fmt_p(bal['srm_p_value'])}</b> &middot; City chi2 <b>p = {fmt_p(bal['city_p_value'])}</b> &middot; Pre-launch orders/user <b>p = {fmt_p(bal['pre_orders']['p_value'])}</b> &middot; Pre-launch GMV/user <b>p = {fmt_p(bal['pre_gmv']['p_value'])}</b>. All checks pass (randomization is clean).</p>
+    <p><b>Randomization Balance:</b> {bal['n_free_delivery']:,} free_delivery ({bal['share_free_delivery_pct']:.2f}%) vs {bal['n_control']:,} control &middot; SRM chi2 = <b>{v['srm_chi2']:.4f} (p = {fmt_p(v['srm_chi2_p'])})</b> &middot; City chi2 <b>p = {fmt_p(bal['city_p_value'])}</b> &middot; Pre-launch orders/user <b>p = {fmt_p(bal['pre_orders']['p_value'])}</b> &middot; Pre-launch GMV/user <b>p = {fmt_p(bal['pre_gmv']['p_value'])}</b>.</p>
+    <p style="font-size:7.3pt; color:#475569; margin-bottom:3pt;"><i>Selection-bias note:</i> Per-order AOV and CM metrics only include users who ordered. Base causal decisions on <b>per-assigned-user</b> metrics (denominator = all 42,000 users).</p>
     <table class="data" style="font-size:6.6pt;">
       <thead><tr><th>Metric</th><th class="num">Free Deliv.</th><th class="num">Control</th><th class="num">Diff</th><th class="num">Lift %</th><th class="num">95% CI</th><th class="num">p-value</th></tr></thead>
       <tbody>{ex_html}</tbody>
@@ -402,11 +411,11 @@ def write_pdf(res: dict, dq: list[dict], v: dict) -> None:
     <img src="night_forecast.png" style="width:94%; margin-top:6pt; margin-bottom:14pt;" />
 
     <h2>M7: AI Judgment &amp; Verification</h2>
-    <div class="warn"><b>PLACEHOLDER &mdash; RUDRA TO COMPLETE HONESTLY:</b> Update the three bracketed items below in <code>build_report.py</code> and <code>report.md</code>, then re-run <code>python build_report.py</code> before submitting.</div>
+    <div class="warn"><b>PLACEHOLDER &mdash; RUDRA TO COMPLETE HONESTLY:</b> Replace the three <code>[RUDRA TO FILL]</code> items below in <code>build_report.py</code> and re-run <code>python build_report.py</code>. Real mistakes caught during this build are logged in <code>ai_log.md</code>.</div>
     <ul style="font-size:8.7pt; line-height:1.5;">
-      <li><b>1. Where AI helped:</b> [FILL IN BY RUDRA: e.g., fast data profiling across 340k rows, writing stdlib clean.py &amp; analyze.py, building charts and report layout.]</li>
-      <li><b>2. How I checked AI's outputs:</b> [FILL IN BY RUDRA: e.g., verified raw vs normalized duplicates (1,133 vs 3,702), manually checked sample UTC&rarr;IST order O0043043 (11:29:37Z + 05:30 = 16:59:37 IST), verified cost_sheet.json formula and 896 store-nights.]</li>
-      <li><b>3. One place AI was wrong (or an edge case I caught):</b> [FILL IN BY RUDRA: describe one real error, false assumption, or edge case you caught and corrected.]</li>
+      <li><b>1. Where AI helped:</b> [RUDRA TO FILL]</li>
+      <li><b>2. How I checked AI's outputs:</b> [RUDRA TO FILL]</li>
+      <li><b>3. One place AI was wrong (or an edge case I caught):</b> [RUDRA TO FILL &mdash; see <code>ai_log.md</code> for 6 real issues caught]</li>
     </ul>
         """,
     ]

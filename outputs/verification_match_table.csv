@@ -1,0 +1,13 @@
+q_num,metric,python_metrics_py,sqlite_sql,match,note
+1,Delivered orders (16 wks),316981,316981,YES,
+2,Net GMV by city (ranked),"[('Bengaluru', 32123771.74), ('Mumbai', 29164027.49), ('Gurugram', 17017372.66), ('Hyderabad', 16815852.52)]","[('Bengaluru', 32123771.74), ('Mumbai', 29164027.49), ('Gurugram', 17017372.66), ('Hyderabad', 16815852.52)]",YES,
+3,Night order share (%),16.89,16.89,YES,
+4,AOV night vs day (INR),"{'night': 475.08, 'day': 575.3}","{'night': 475.08, 'day': 575.3}",YES,
+5,On-time % night vs day,"{'night': 80.31, 'day': 66.58}","{'night': 80.31, 'day': 66.58}",YES,
+6,CM / order night vs day (INR),"(-21.52, 97.17)","(-21.52, 97.17)",YES,
+7,Worst city night CM/order,"('Hyderabad', -52.14)","('Hyderabad', -52.14)",YES,
+8,Night repeat rate (%),85.72,85.72,YES,
+9,Refund rate % night vs day,"{'night': 2.72, 'day': 1.81}","{'night': 2.72, 'day': 1.81}",YES,
+10,Duplicate rows removed,3702,3702,YES,Refund rows have '-R' suffix so distinct order_id does not collapse refunds
+11,Raw rows stamped in UTC,102224,102224,YES,
+12,Experiment lift (ITT),"(0.7467, 0.6501, 14.85)","(0.7467, 0.6501, 14.85)",YES,

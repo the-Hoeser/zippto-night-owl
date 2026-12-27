@@ -89,7 +89,8 @@ Raw `orders.csv`: **340,249** rows → Cleaned delivered orders: **316,981** row
 
 ## M4: Free-Delivery Experiment Readout (ITT, n = 42,000)
 
-- **Balance:** 21,098 free_delivery (50.23%) vs 20,902 control | SRM binomial **p = 0.3413** | City χ² **p = 0.4925** | Pre-launch orders/user **p = 0.8257** | Pre-launch GMV/user **p = 0.5337**.
+- **Balance:** 21,098 free_delivery (50.23%) vs 20,902 control | SRM χ² = **0.9147** (**p = 0.3389**; binomial p = 0.3413) | City χ² **p = 0.4925** | Pre-launch orders/user **p = 0.8257** | Pre-launch GMV/user **p = 0.5337**.
+- **Selection-bias flag:** `Night AOV`, `Night CM before store cost / order`, and `Night CM incl. store cost / order` are **conditional on users who ordered** (subject to selection bias). Always judge causal profitability on **per-assigned-user** metrics (denominator = all 42,000 users).
 
 | Metric | Free Delivery | Control | Diff | % Lift | 95% CI | p-value | Sig (5%) |
 |---|---:|---:|---:|---:|---|---:|---|
@@ -128,8 +129,8 @@ Raw `orders.csv`: **340,249** rows → Cleaned delivered orders: **316,981** row
 
 ## M7: AI Judgment & Verification (Rudra to Complete Honestly)
 
-> **Action needed before submitting:** Replace the 3 bracketed placeholders below with your own honest notes.
+> **Action needed before submitting:** Replace the 3 `[RUDRA TO FILL]` placeholders below with your own honest notes. Real mistakes caught during this build are logged in `ai_log.md`.
 
-- **Where AI helped:** `[FILL IN BY RUDRA: e.g., fast data profiling across 340k rows, writing stdlib clean.py & analyze.py pipelines, generating matplotlib/Plotly charts, drafting dashboard & report structure.]`
-- **How I checked AI's outputs:** `[FILL IN BY RUDRA: e.g., verified raw vs normalized duplicates (1,133 vs 3,702), inspected sample cross-system order O0043043 (11:29:37Z + 05:30 = 16:59:37 IST), checked cost_sheet.json formula and 896 store-nights, ran independent cross-check.]`
-- **One place AI was wrong (or an edge case I caught):** `[FILL IN BY RUDRA: describe one real error, false assumption, or edge case you caught and fixed.]`
+- **Where AI helped:** `[RUDRA TO FILL]`
+- **How I checked AI's outputs:** `[RUDRA TO FILL]`
+- **One place AI was wrong (or an edge case I caught):** `[RUDRA TO FILL — see ai_log.md for 6 real issues caught]`
