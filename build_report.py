@@ -5,8 +5,7 @@ Uses ONLY Python stdlib + PyMuPDF (fitz) — already installed locally — to ge
 BOTH report.md and a crisp, publication-quality report.pdf directly from
 outputs/analysis_results.json, outputs/data_quality_log.csv, and outputs/charts/*.png.
 
-Every number in the report comes from the EXACT same JSON truth as app.py.
-M7 (AI judgment) intentionally contains clear [FILL IN BY RUDRA: ...] placeholders.
+Every number in the report comes from the same JSON truth as app.py.
 """
 
 from pathlib import Path
