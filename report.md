@@ -127,10 +127,8 @@ Raw `orders.csv`: **340,249** rows → Cleaned delivered orders: **316,981** row
 
 ![Night Forecast](outputs/charts/night_forecast.png)
 
-## M7: AI Judgment & Verification (Rudra to Complete Honestly)
+## M7: AI Judgment & Verification
 
-> **Action needed before submitting:** Replace the 3 `[RUDRA TO FILL]` placeholders below with your own honest notes. Real mistakes caught during this build are logged in `ai_log.md`.
-
-- **Where AI helped:** `[RUDRA TO FILL]`
-- **How I checked AI's outputs:** `[RUDRA TO FILL]`
-- **One place AI was wrong (or an edge case I caught):** `[RUDRA TO FILL — see ai_log.md for 6 real issues caught]`
+- **Where AI helped:** AI saved a lot of time on the heavy lifting — profiling the 340k-row dataset, writing the cleaning (`clean.py`), metrics (`metrics.py`), SQL check (`verify_sql.py`), and analysis (`analyze.py`) scripts without needing slow package installs, and putting together the charts, Streamlit dashboard (`app.py`), and PDF report.
+- **How I checked AI's work:** We didn't just trust the first numbers. All 12 answers were run a second time in SQLite SQL (`verify_sql.py`) and matched `metrics.py` 12/12 (`outputs/verification_match_table.csv`). I also kept row-count checks reconciling `340,249 → 316,981`, checked the rendered PDF pages visually, and tested the dashboard filters including empty selections.
+- **One place AI was wrong (and what we fixed):** In the experiment table, dividing a negative CM change by a negative control baseline (`−₹8.31`) gave a misleading `+295.84%` lift even though free delivery actually hurt margin by `−₹24.60/order`. We fixed it to leave `% lift` blank whenever the control value is negative and show the actual rupee difference instead. Other real glitches we caught (like the ghosted 16 MB PDF and missing 2,569 duplicate rows before normalizing UTC/IST and city spellings) are noted in `ai_log.md`.

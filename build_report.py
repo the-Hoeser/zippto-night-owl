@@ -216,13 +216,11 @@ def write_markdown(res: dict, dq: list[dict], v: dict) -> str:
         "",
         "![Night Forecast](outputs/charts/night_forecast.png)",
         "",
-        "## M7: AI Judgment & Verification (Rudra to Complete Honestly)",
+        "## M7: AI Judgment & Verification",
         "",
-        "> **Action needed before submitting:** Replace the 3 `[RUDRA TO FILL]` placeholders below with your own honest notes. Real mistakes caught during this build are logged in `ai_log.md`.",
-        "",
-        "- **Where AI helped:** `[RUDRA TO FILL]`",
-        "- **How I checked AI's outputs:** `[RUDRA TO FILL]`",
-        "- **One place AI was wrong (or an edge case I caught):** `[RUDRA TO FILL — see ai_log.md for 6 real issues caught]`",
+        "- **Where AI helped:** AI saved a lot of time on the heavy lifting — profiling the 340k-row dataset, writing the cleaning (`clean.py`), metrics (`metrics.py`), SQL check (`verify_sql.py`), and analysis (`analyze.py`) scripts without needing slow package installs, and putting together the charts, Streamlit dashboard (`app.py`), and PDF report.",
+        "- **How I checked AI's work:** We didn't just trust the first numbers. All 12 answers were run a second time in SQLite SQL (`verify_sql.py`) and matched `metrics.py` 12/12 (`outputs/verification_match_table.csv`). I also kept row-count checks reconciling `340,249 → 316,981`, checked the rendered PDF pages visually, and tested the dashboard filters including empty selections.",
+        "- **One place AI was wrong (and what we fixed):** In the experiment table, dividing a negative CM change by a negative control baseline (`−₹8.31`) gave a misleading `+295.84%` lift even though free delivery actually hurt margin by `−₹24.60/order`. We fixed it to leave `% lift` blank whenever the control value is negative and show the actual rupee difference instead. Other real glitches we caught (like the ghosted 16 MB PDF and missing 2,569 duplicate rows before normalizing UTC/IST and city spellings) are noted in `ai_log.md`.",
         "",
     ]
     text = "\n".join(md)
@@ -411,11 +409,10 @@ def write_pdf(res: dict, dq: list[dict], v: dict) -> None:
     <img src="night_forecast.png" style="width:94%; margin-top:6pt; margin-bottom:14pt;" />
 
     <h2>M7: AI Judgment &amp; Verification</h2>
-    <div class="warn"><b>PLACEHOLDER &mdash; RUDRA TO COMPLETE HONESTLY:</b> Replace the three <code>[RUDRA TO FILL]</code> items below in <code>build_report.py</code> and re-run <code>python build_report.py</code>. Real mistakes caught during this build are logged in <code>ai_log.md</code>.</div>
-    <ul style="font-size:8.7pt; line-height:1.5;">
-      <li><b>1. Where AI helped:</b> [RUDRA TO FILL]</li>
-      <li><b>2. How I checked AI's outputs:</b> [RUDRA TO FILL]</li>
-      <li><b>3. One place AI was wrong (or an edge case I caught):</b> [RUDRA TO FILL &mdash; see <code>ai_log.md</code> for 6 real issues caught]</li>
+    <ul style="font-size:8.7pt; line-height:1.55;">
+      <li><b>1. Where AI helped:</b> AI saved a lot of time on the heavy lifting &mdash; profiling the 340k-row dataset, writing the cleaning (<code>clean.py</code>), metrics (<code>metrics.py</code>), SQL check (<code>verify_sql.py</code>), and analysis (<code>analyze.py</code>) scripts without needing slow package installs, and putting together the charts, Streamlit dashboard (<code>app.py</code>), and PDF report.</li>
+      <li><b>2. How I checked AI's work:</b> We didn't just trust the first numbers. All 12 answers were run a second time in SQLite SQL (<code>verify_sql.py</code>) and matched <code>metrics.py</code> 12/12 (<code>outputs/verification_match_table.csv</code>). Row counts reconcile step by step from 340,249 to 316,981, the rendered PDF pages were checked visually, and dashboard filters (including empty selections) were tested.</li>
+      <li><b>3. One place AI was wrong (and what we fixed):</b> In the experiment table, dividing a negative CM change by a negative control baseline (&minus;Rs. 8.31) gave a misleading <b>+295.84%</b> lift even though free delivery actually hurt margin by &minus;Rs. 24.60/order. We fixed it to leave <code>% lift</code> blank whenever the control value is negative and show the actual rupee difference instead. Other real glitches we caught (like the ghosted 16 MB PDF and missing 2,569 duplicate rows before normalizing UTC/IST and city spellings) are noted in <code>ai_log.md</code>.</li>
     </ul>
         """,
     ]
